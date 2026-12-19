@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-press
+      name: 'dsh-press'
+      config:
+        enabled: true
