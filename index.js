@@ -50,7 +50,7 @@ const ACTION_PATH = `${API_PREFIX}/action`;
 const RECORD_KEY = 'dsh-press/settings';
 const MAX_BODY_BYTES = 256 * 1024;
 const HISTORY_LIMIT = 20;
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 
 class ActionError extends Error {
   constructor(code, message, status = 400) {

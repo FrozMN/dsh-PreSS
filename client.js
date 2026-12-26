@@ -239,19 +239,20 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .dps-page { position: absolute; inset: 0; overflow: auto; background: var(--dsw-alias-bg-base, #fff); color: var(--dsw-alias-label-primary, #111); }
-.dps-inner { max-width: 1080px; margin: 0 auto; padding: 28px 32px 72px; display: flex; flex-direction: column; gap: 18px; }
+/* Entry pages in the main panel must clear the macOS/Windows window strip. */
+.dps-inner { max-width: 1080px; margin: 0 auto; padding: calc(28px + var(--dsh-frame-top-clearance, 0px)) 32px 72px; display: flex; flex-direction: column; gap: 18px; }
 .dps-head { display: flex; align-items: flex-start; gap: 16px; }
 .dps-head-main { flex: 1; min-width: 0; }
 .dps-title { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
 .dps-subtitle { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--dsw-alias-label-secondary, #666); max-width: 72ch; }
 .dps-head-actions { display: flex; align-items: center; gap: 8px; padding-top: 4px; }
-.dps-exit { font-weight: 550; margin-top: 4px; flex: none; }
+.dps-exit { font-weight: 550; margin-top: 4px; flex: none; -webkit-app-region: no-drag; }
 .dps-exit svg { color: var(--dsw-alias-label-secondary, #666); }
 .dps-exit:hover svg { color: var(--dsw-alias-label-primary, #111); }
 .dps-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--dsw-alias-border-l1, #e5e5e5); color: var(--dsw-alias-label-secondary, #666); background: var(--dsw-alias-bg-layer-1, #fafafa); white-space: nowrap; }
 .dps-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dsw-alias-label-tertiary, #aaa); }
 .dps-dot.ok { background: var(--dsw-alias-state-success-primary, #16a34a); }
-.dps-dot.warn { background: var(--dsw-alias-state-warning-primary, #d97706); }
+.dps-dot.warn { background: var(--dsw-alias-state-warn-primary, #d97706); }
 .dps-dot.bad { background: var(--dsw-alias-state-error-primary, #dc2626); }
 .dps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; align-items: start; }
 .dps-card { border: 1px solid var(--dsw-alias-border-l1, #e8e8e8); border-radius: 14px; background: var(--dsw-alias-bg-layer-1, #fff); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -268,7 +269,7 @@ window.__ModuleLoader__.load({
 .dps-btn:hover { border-color: var(--dsw-alias-border-l2, #bbb); }
 .dps-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary, #4f7cff); outline-offset: 2px; }
 .dps-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
-.dps-btn-primary { background: var(--dsw-alias-brand-primary, #4f7cff); border-color: var(--dsw-alias-brand-primary, #4f7cff); color: #fff; }
+.dps-btn-primary { background: var(--dsw-alias-button-primary-fill, var(--dsw-alias-brand-primary, #4f7cff)); border-color: var(--dsw-alias-button-primary-fill, var(--dsw-alias-brand-primary, #4f7cff)); color: var(--dsw-alias-label-primary-foreground, var(--dsw-alias-bg-base, #fff)); }
 .dps-btn-ghost { background: transparent; border-color: transparent; color: var(--dsw-alias-label-secondary, #666); }
 .dps-btn-ghost:hover { background: var(--dsw-alias-bg-layer-2, #f2f2f2); border-color: var(--dsw-alias-border-l1, #e5e5e5); color: var(--dsw-alias-label-primary, #111); }
 .dps-btn-danger { color: var(--dsw-alias-state-error-primary, #dc2626); }
@@ -297,7 +298,7 @@ window.__ModuleLoader__.load({
 .dps-history { display: flex; flex-direction: column; gap: 4px; }
 .dps-history-row { display: flex; gap: 10px; font-size: 12px; color: var(--dsw-alias-label-secondary, #666); padding: 4px 0; }
 .dps-history-time { flex: none; color: var(--dsw-alias-label-tertiary, #999); font-variant-numeric: tabular-nums; }
-@media (max-width: 720px) { .dps-inner { padding: 18px 16px 56px; } .dps-head { flex-direction: column; } }
+@media (max-width: 720px) { .dps-inner { padding: calc(18px + var(--dsh-frame-top-clearance, 0px)) 16px 56px; } .dps-head { flex-direction: column; } }
 `;
 
     function GlyphSync({ size = 20 }) {
@@ -443,8 +444,7 @@ window.__ModuleLoader__.load({
 
       const exitToHome = useCallback(() => {
         try {
-          const layout = typeof ctx.get === 'function' ? ctx.get('layout') : undefined;
-          const resolved = layout ?? ctx.layout;
+          const resolved = ctx.layout ?? (typeof ctx.get === 'function' ? ctx.get('layout') : undefined);
           if (resolved === undefined || resolved === null || typeof resolved.selectPanel !== 'function') {
             pushToast(t('exit.failed'), 'error');
             return;
@@ -1123,7 +1123,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'layout'],
       apply(ctx) {
         for (const [locale, dict] of [
           ['zh', zh],

@@ -1,6 +1,6 @@
 {
   "name": "dsh-press",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "dsh-PreSS: sync DeepSeek Harness plugin sets across devices with sync codes or an encrypted relay.",
   "exports": {
